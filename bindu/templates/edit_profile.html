@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Edit profile") }} | Bindu{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <h1>{{ _("Edit profile") }}</h1>
+  <form class="stack" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="avatar-edit">
+      <div class="card-preview" id="card" data-shape="{{ card[0] }}" data-colors="{{ dict(themes)[card[1]] }}" data-photo="{{ url_for('accounts.avatar', v=user.avatar[:8]) if user.avatar else url_for('static', filename='img/heart.webp') }}" data-empty="{{ url_for('static', filename='img/heart.webp') }}"><canvas role="img" aria-label="{{ _('Your profile portrait') }}"></canvas></div>
+      <div class="stack">
+        <label class="button pick">{{ _("Choose photo") }}<input class="hidden-input" type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+        <span class="hint">{{ _("JPG, PNG or WebP, up to 15 MB.") }}</span>
+        {% if user.avatar %}<label class="check"><input type="checkbox" name="remove_avatar" value="1"><span>{{ _("Remove the current photo") }}</span></label>{% endif %}
+      </div>
+    </div>
+    <fieldset><legend>{{ _("Color sets") }}</legend><div class="themes">
+      {% for title, colors in themes %}<label class="theme-{{ title|lower }}"><input type="radio" name="card_theme" value="{{ title }}" data-colors="{{ colors }}" aria-label="{{ _(title) }}"{% if title == card[1] %} checked{% endif %}><span></span></label>{% endfor %}
+    </div></fieldset>
+    <fieldset><legend>{{ _("Build the portrait from") }}</legend><div class="strip">
+      {% for group, items in elements %}{% for key, label in items %}
+      <label><input type="radio" name="card_shape" value="{{ key }}"{% if key == card[0] %} checked{% endif %}><img src="{{ url_for('static', filename='img/el/' ~ key ~ '.webp') }}" alt="" width="64" height="64" loading="lazy"><span>{{ _(label) }}</span></label>
+      {% endfor %}{% endfor %}
+    </div></fieldset>
+    <div class="field"><label for="name">{{ _("Name") }}</label><input type="text" id="name" name="name" value="{{ name }}" maxlength="60" autocomplete="name" required><span class="hint">{{ _("Also used as the signature on new gifts. You can change it for each gift.") }}</span></div>
+    <div class="field"><label for="bio">{{ _("About you") }}</label><textarea id="bio" name="bio" maxlength="200" rows="3">{{ bio }}</textarea><span class="hint">{{ _("Up to 200 characters. Only you can see your profile.") }}</span></div>
+    <div class="field"><label for="email">{{ _("Email") }}</label><input type="email" id="email" name="email" value="{{ email }}" data-current="{{ user.email }}" maxlength="254" autocomplete="email" required></div>
+    <div class="field" id="current-field"><label for="current">{{ _("Current password") }}</label><input type="password" id="current" name="current" maxlength="200" autocomplete="current-password"><span class="hint">{{ _("Needed only when you change your email.") }}</span></div>
+    {% if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+    <div class="row"><button type="submit" class="main">{{ _("Save profile") }}</button><a class="button" href="{{ url_for('accounts.profile') }}">{{ _("Cancel") }}</a></div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dotshow.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/card.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>{% endblock %}

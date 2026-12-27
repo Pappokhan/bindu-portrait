@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% block title %}{{ _("My gifts") }} | Bindu{% endblock %}
+{% block content %}
+<div class="page">
+  <h1>{{ _("My gifts") }}</h1>
+  {% if gifts and not user %}<p>{{ _("These gifts are tied to this browser.") }} <a href="{{ url_for('accounts.register') }}">{{ _("Create an account") }}</a> {{ _("to keep them on every device.") }}</p>{% endif %}
+  {% if gifts %}
+  <ul class="gift-list">
+    {% for gift in gifts %}
+    <li>
+      <img class="thumb" src="{{ url_for('pages.gift_photo', slug=gift.slug, number=0, v=gift.photo_id[:8]) if not gift.expired else url_for('static', filename='img/icon.svg') }}" alt="" loading="lazy">
+      <div class="gift-info">
+        <h2>{{ _("For {name}", name=gift.recipient) if gift.recipient else (gift.message or _("Untitled gift")) }}</h2>
+        <ul class="status">
+          <li>{{ _("Made") }} <time datetime="{{ gift.created_at.isoformat() }}Z">{{ gift.created_at.date() }}</time></li>
+          <li>{{ _("Opened by {n} person", n=1) if gift.views == 1 else _("Opened by {n} people", n=gift.views) }}</li>
+          {% if gift.more %}<li>{{ _("{n} photos", n=gift.scenes|length) }}</li>{% endif %}
+          {% if gift.approved %}<li>{{ _("{n} added by friends", n=gift.approved|length) }}</li>{% endif %}
+          {% if gift.inspired %}<li>{{ _("{n} made from your design", n=gift.inspired) }}</li>{% endif %}
+          {% if gift.voice %}<li>{{ _("Has a voice message") }}</li>{% endif %}
+          {% if gift.passcode_hash %}<li>{{ _("Has a passcode") }}</li>{% endif %}
+          {% if gift.waiting %}<li>{{ _("Opens") }} <time datetime="{{ gift.opens_at.isoformat() }}Z" data-time="1">{{ gift.opens_at }}</time></li>{% endif %}
+          {% if gift.expired %}<li>{{ _("Expired") }}</li>{% elif gift.expires_at %}<li>{{ _("Works until") }} <time datetime="{{ gift.expires_at.isoformat() }}Z">{{ gift.expires_at.date() }}</time></li>{% endif %}
+        </ul>
+        {% if gift.reactions %}<p class="reacts">{% for item in gift.reactions %}<span>{{ item.emoji }} {{ item.total }}</span>{% endfor %}</p>{% endif %}
+        {% if gift.replies %}
+        <ul class="replies" aria-label="{{ _('Replies') }}">
+          {% for reply in gift.replies %}<li><p>{{ reply.text }}</p><time datetime="{{ reply.created_at.isoformat() }}Z" data-time="1">{{ reply.created_at }}</time></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if gift.waiting_additions %}<p><a class="alert" href="{{ url_for('group.manage', slug=gift.slug) }}">{{ _("{n} waiting for your approval", n=gift.waiting_additions|length) }}</a></p>{% endif %}
+        <div class="row">
+          {% if not gift.expired %}
+          <button type="button" class="main" data-share="{{ gift.slug }}" data-url="{{ url_for('pages.gift', slug=gift.slug, _external=True) }}">{{ _("Share") }}</button>
+          <a class="button" href="{{ url_for('pages.gift', slug=gift.slug) }}">{{ _("Open") }}</a>
+          {% endif %}
+          <a class="button" href="{{ url_for('pages.create', edit=gift.slug) }}">{{ _("Edit") }}</a>
+          {% if not gift.expired %}<a class="button" href="{{ url_for('group.manage', slug=gift.slug) }}">{{ _("Friends") }}</a>{% endif %}
+          <button type="button" class="plain" data-delete="{{ gift.slug }}">{{ _("Delete") }}</button>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  {{ art("gift", 180) }}
+  <p>{{ _("Gifts you save show up here, with their links and replies.") }}</p>
+  <div><a class="button main big" href="{{ url_for('pages.create') }}">{{ _("Make a portrait") }}</a></div>
+  {% endif %}
+</div>
+{% include "_share.html" %}
+{% endblock %}

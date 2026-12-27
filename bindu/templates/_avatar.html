@@ -1,0 +1,7 @@
+{% macro avatar(user, size="") %}
+{%- if user.avatar -%}
+<img class="avatar {{ size }}" src="{{ url_for('accounts.avatar', v=user.avatar[:8]) }}" alt="">
+{%- else -%}
+<span class="avatar {{ size }}" aria-hidden="true">{{ user.initial }}</span>
+{%- endif -%}
+{% endmacro %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% block title %}{{ _("Live mirror") }} | Bindu{% endblock %}
+{% block content %}
+<div class="mirror">
+  <div id="glass"><canvas role="img" aria-label="{{ _('Your camera, drawn live') }}"></canvas>
+    <div id="invite" class="stack">
+      {{ art("mirror", 150) }}
+      <h1>{{ _("Live mirror") }}</h1>
+      <p>{{ _("See yourself in hearts, beads or bricks, moving as you move.") }}</p>
+      <button type="button" class="main big" id="begin">{{ _("Turn on the camera") }}</button>
+      <p class="hint">{{ _("Your camera picture stays on this device until you choose to use it.") }}</p>
+      <p class="error" id="mirror-error" role="alert" hidden></p>
+    </div>
+  </div>
+  <div class="mirror-tools" id="tools" hidden>
+    <div class="strip" role="radiogroup" aria-label="{{ _('Build the portrait from') }}">
+      {% for group, items in elements %}{% for key, name in items %}{% if key not in ("letters",) %}
+      <label><input type="radio" name="shape" value="{{ key }}"{% if key == "heart" %} checked{% endif %}><img src="{{ url_for('static', filename='img/el/' ~ key ~ '.webp') }}" alt="" width="64" height="64"><span>{{ _(name) }}</span></label>
+      {% endif %}{% endfor %}{% endfor %}
+    </div>
+    <div class="row">
+      <div class="themes" role="group" aria-label="{{ _('Color sets') }}">{% for name, colors in themes %}<button type="button" class="theme-{{ name|lower }}" data-theme="{{ colors }}" aria-label="{{ _(name) }}" title="{{ _(name) }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}</div>
+      <button type="button" id="natural" aria-pressed="false">{{ _("Real colors") }}</button>
+      <button type="button" id="flip">{{ _("Switch camera") }}</button>
+      <button type="button" id="snap" class="main">{{ _("Save picture") }}</button>
+      <button type="button" id="use" class="main">{{ _("Use in a gift") }}</button>
+    </div>
+    <p id="mirror-note" role="status"></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dotshow.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/mirror.js') }}" defer></script>
+{% endblock %}

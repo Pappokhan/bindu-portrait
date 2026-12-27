@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% block title %}{{ _("Bindu: moving portraits made of anything") }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-words">
+    <h1>{{ _("Your photo, built from tiny hearts, words or beads") }}</h1>
+    <p>{{ _("Add a photo and a few words. Send a link that builds the portrait while they watch.") }}</p>
+    <a class="button main big" href="{{ url_for('pages.create') }}">{{ _("Make a portrait") }}</a>
+  </div>
+  <div class="hero-side">
+    <div class="hero-art" data-hero><canvas role="img" aria-label="{{ _('A heart built from hundreds of small pieces') }}"></canvas></div>
+    <div class="hero-pick" role="group" aria-label="{{ _('Change what the heart is made of') }}">
+      {% for key, name in [("circle", "Dots"), ("heart", "Hearts"), ("letters", "Words"), ("bead", "Beads"), ("butterfly", "Butterflies"), ("button", "Buttons"), ("alpona", "Alpona"), ("brick", "Bricks"), ("emoji", "Emoji")] %}
+      <button type="button" data-element="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ _(name) }}</button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="soon">
+  <h2>{{ _("Coming up") }}</h2>
+  <ul>
+    {% for item in soon %}
+    <li><a href="{{ url_for('pages.create', idea=item.idea, for=item.person) }}">{{ art(item.idea, 56) }}<b>{{ item.person ~ ": " if item.person }}{{ _(item.name) }}</b><span>{{ _("Today") if item.days == 0 else _("Tomorrow") if item.days == 1 else _("In {n} days", n=item.days) }}</span></a></li>
+    {% endfor %}
+  </ul>
+  <a href="{{ url_for('group.dates') }}">{{ _("Save birthdays and other dates") }}</a>
+</section>
+<section class="steps">
+  <h2>{{ _("From photo to gift in three steps") }}</h2>
+  <ol>
+    <li>{{ art("photo", 150) }}<h3>{{ _("Add a photo") }}</h3><p>{{ _("Use up to five. The background is removed for you, and each portrait turns into the next.") }}</p></li>
+    <li>{{ art("style", 150) }}<h3>{{ _("Make it yours") }}</h3><p>{{ _("Choose from 32 elements, then add colors, motion and a message in Bangla or English. Record your voice if you like.") }}</p></li>
+    <li>{{ art("send", 150) }}<h3>{{ _("Send it") }}</h3><p>{{ _("Share a link or QR code, save a video for Reels and Stories, or print a poster.") }}</p></li>
+  </ol>
+</section>
+<section class="looks">
+  <h2>{{ _("The same picture, five ways") }}</h2>
+  <p>{{ _("Press one to watch it build itself.") }}</p>
+  <div class="look-row">
+    {% for key, name in [("night", "Play the portrait made of a name"), ("bricks", "Play the portrait made of bricks"), ("waves", "Play the portrait made of waves"), ("stitch", "Play the portrait made of cross-stitch"), ("emoji", "Play the portrait made of emoji")] %}
+    <button type="button" data-look="{{ key }}" aria-label="{{ _(name) }}"><canvas></canvas></button>
+    {% endfor %}
+  </div>
+  <a class="button main big" href="{{ url_for('pages.create') }}">{{ _("Make a portrait") }}</a>
+</section>
+<section class="wall">
+  <h2>{{ _("32 things to build a face from") }}</h2>
+  <p>{{ _("Every tile is the same heart. Press one to start with it.") }}</p>
+  <ul>
+    {% for group, items in elements %}{% for key, name in items %}
+    <li><a href="{{ url_for('pages.create', element=key) }}"><img src="{{ url_for('static', filename='img/el/' ~ key ~ '.webp') }}" alt="" width="220" height="220" loading="lazy"><span>{{ _(name) }}</span></a></li>
+    {% endfor %}{% endfor %}
+  </ul>
+</section>
+<section class="live">
+  {{ art("mirror", 230) }}
+  <div>
+    <h2>{{ _("Be the portrait") }}</h2>
+    <p>{{ _("Turn on your camera and see yourself in hearts, beads or bricks, moving as you move. Nothing is uploaded.") }}</p>
+    <a class="button main big" href="{{ url_for('pages.mirror') }}">{{ _("Open the live mirror") }}</a>
+  </div>
+</section>
+<section class="days">
+  <h2>{{ _("For every day that matters") }}</h2>
+  <ul>
+    {% for key, name in ideas.items() %}
+    <li class="day-{{ key }}"><a href="{{ url_for('pages.create', idea=key) }}">{{ art(key, 130) }}<span>{{ _(name) }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+<section class="facts">
+  <div class="facts-side"><h2>{{ _("Keep the surprise until the right moment") }}</h2>{{ art("gift", 260) }}</div>
+  <dl>
+    <div><dt>{{ _("Pick the opening time") }}</dt><dd>{{ _("Until then, the link shows a countdown.") }}</dd></div>
+    <div><dt>{{ _("Make them earn it") }}</dt><dd>{{ _("Hide it under a scratch card, in a photo puzzle, behind candles to blow out, or behind a question.") }}</dd></div>
+    <div><dt>{{ _("Make it together") }}</dt><dd>{{ _("Invite friends to add photos and wishes to one gift. You approve each one.") }}</dd></div>
+    <div><dt>{{ _("Hide something in it") }}</dt><dd>{{ _("Leave a hidden message under the picture, sign it by hand, and let them blow the portrait away with a breath.") }}</dd></div>
+    <div><dt>{{ _("Hear back") }}</dt><dd>{{ _("They can write a reply, and you can see how many people opened the gift.") }}</dd></div>
+    <div><dt>{{ _("Take it down any time") }}</dt><dd>{{ _("Deleting a gift erases its photo and stops the link.") }}</dd></div>
+  </dl>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dotshow.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
+{% endblock %}

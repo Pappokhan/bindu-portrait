@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% block title %}{{ _("A gift is waiting") }}{% endblock %}
+{% block meta %}{% include "_gift_meta.html" %}{% endblock %}
+{% block body_class %}gift-page{% endblock %}
+{% block frame %}
+<main id="cover">
+  <div class="card">
+    {{ art("gift", 110) }}
+    <h1>{{ _("For {name}", name=gift.recipient) if gift.recipient else _("This is for you") }}</h1>
+    {% if gift.waiting %}
+    <p>{{ _("It opens in") }}</p>
+    <div class="countdown" data-countdown="{{ gift.opens_in }}" role="timer"></div>
+    {% else %}
+    <form class="stack" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">{% if gift.passcode_hint %}<p class="question">{{ gift.passcode_hint }}</p>{% endif %}<label for="passcode">{{ _("Enter the passcode to open it") }}</label><input type="password" id="passcode" name="passcode" maxlength="100" autocomplete="off" required autofocus></div>
+      {% if wrong %}<p class="error" role="alert">{{ _("That passcode is wrong. Check it with {name}.", name=gift.sender) if gift.sender else _("That passcode is wrong. Check it with the sender.") }}</p>{% endif %}
+      <button type="submit" class="main big">{{ _("Unlock") }}</button>
+    </form>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

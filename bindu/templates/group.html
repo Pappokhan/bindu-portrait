@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Friends") }} | Bindu{% endblock %}
+{% block content %}
+<div class="page">
+  <h1>{{ _("Friends in the gift for {name}", name=gift.recipient) if gift.recipient else _("Friends in this gift") }}</h1>
+  {% if full %}<p class="error" role="alert">{{ _("10 friend photos are already in this gift. Remove one to approve another.") }}</p>{% endif %}
+  <section class="stack">
+    <h2>{{ _("Invite link") }}</h2>
+    {% if link %}
+    <div class="link-row"><input type="text" id="invite" value="{{ link }}" aria-label="{{ _('Invite link') }}" readonly><button type="button" class="main" data-copy="invite">{{ _("Copy link") }}</button></div>
+    <p>{{ _("Send it to friends, not to the person who gets the gift.") }}</p>
+    <form method="post" action="{{ url_for('group.close', slug=gift.slug) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ _("Stop taking additions") }}</button></form>
+    {% else %}
+    <p>{{ _("Friends can add a photo and a wish. You approve each one before it appears.") }}</p>
+    <div><button type="button" class="main" data-open-group="{{ gift.slug }}">{{ _("Get the invite link") }}</button></div>
+    {% endif %}
+  </section>
+  {% for title, items in [("Waiting for you", gift.waiting_additions), ("In the gift", gift.approved)] %}
+  {% if items %}
+  <section class="stack">
+    <h2>{{ _(title) }}</h2>
+    <ul class="additions">
+      {% for item in items %}
+      <li>
+        {% if item.photo %}<img src="{{ url_for('group.addition_photo', slug=gift.slug, number=item.id, v=item.photo.id[:8]) }}" alt="{{ _('Photo from {name}', name=item.name) }}" loading="lazy">{% endif %}
+        <b>{{ item.name }}</b>
+        {% if item.message %}<p>{{ item.message }}</p>{% endif %}
+        <form class="row" method="post" action="{{ url_for('group.decide', slug=gift.slug, number=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if not item.approved %}<button type="submit" class="main" name="action" value="approve">{{ _("Approve") }}</button>{% endif %}
+          <button type="submit" name="action" value="remove">{{ _("Remove") }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% endfor %}
+  {% if not gift.additions %}<p>{{ _("Nobody has added anything yet.") }}</p>{% endif %}
+  <div class="row"><a class="button" href="{{ url_for('pages.gift', slug=gift.slug) }}">{{ _("Open gift") }}</a><a class="button" href="{{ url_for('pages.gifts') }}">{{ _("My gifts") }}</a></div>
+</div>
+{% endblock %}

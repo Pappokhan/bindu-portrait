@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_password.html" import password %}
+{% block title %}{{ _("Create an account") }} | Bindu{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-form">
+    <h1>{{ _("Create an account") }}</h1>
+    <p>{{ _("Gifts you made in this browser move into your account.") }}</p>
+    <form class="stack" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="name">{{ _("Name") }}</label><input type="text" id="name" name="name" value="{{ name }}" maxlength="60" autocomplete="name" required></div>
+      <div class="field"><label for="email">{{ _("Email") }}</label><input type="email" id="email" name="email" value="{{ email }}" maxlength="254" autocomplete="email" required></div>
+      {{ password("password", "Password", "new-password", "At least 8 characters.", True) }}
+      {{ password("confirm", "Type the password again", "new-password", "", True) }}
+      {% if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+      <button type="submit" class="main big">{{ _("Create account") }}</button>
+    </form>
+    <p>{{ _("Already have one?") }} <a href="{{ url_for('accounts.login', next=request.args.get('next')) }}">{{ _("Log in") }}</a></p>
+  </div>
+  <div class="auth-art" data-auth><canvas aria-hidden="true"></canvas></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dotshow.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+{% endblock %}

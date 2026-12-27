@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_password.html" import password %}
+{% block title %}{{ _("Password and account") }} | Bindu{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <h1>{{ _("Password and account") }}</h1>
+  <p><a href="{{ url_for('accounts.profile') }}">{{ _("Back to my profile") }}</a></p>
+  {% if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+  <form class="stack" method="post">
+    <h2>{{ _("Change password") }}</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ password("current", "Current password", "current-password") }}
+    {{ password("password", "New password", "new-password", "At least 8 characters. Other devices are logged out.", True) }}
+    <button type="submit" class="main">{{ _("Change password") }}</button>
+  </form>
+  <form class="stack" method="post" data-confirm="{{ _('Delete your account, all your gifts and their photos? This cannot be undone.') }}">
+    <h2>{{ _("Delete account") }}</h2>
+    <p>{{ _("This erases your profile and every gift, photo, voice message and reply. It cannot be undone.") }}</p>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="delete">
+    <div class="field"><label for="delete-password">{{ _("Current password") }}</label><input type="password" id="delete-password" name="current" maxlength="200" autocomplete="current-password" required></div>
+    <button type="submit">{{ _("Delete account") }}</button>
+  </form>
+</div>
+{% endblock %}

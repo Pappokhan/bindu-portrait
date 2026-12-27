@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% block title %}{{ _("A surprise for you") }}{% endblock %}
+{% block meta %}{% include "_gift_meta.html" %}{% endblock %}
+{% block body_class %}gift-page{% endblock %}
+{% block frame %}
+<div id="stage"><canvas role="img" aria-label="{{ _('Animated portrait.') ~ ' ' ~ gift.message }}"></canvas></div>
+<div id="cover">
+  <div class="card">
+    {% if data.look.cover not in ("candles", "hold") %}{{ art("love" if data.look.cover == "question" else "gift", 110) }}{% endif %}
+    <h1>{{ _("For {name}", name=gift.recipient) if gift.recipient else _("This is for you") }}</h1>
+    {% if gift.sender %}<p>{{ _("From {name}", name=gift.sender) }}</p>{% endif %}
+    {% if data.look.cover == "candles" %}
+    <p>{{ _("Make a wish, then tap each candle to blow it out.") }}</p>
+    <div class="cake">
+      {% for number in range(1, 4) %}<button type="button" class="candle" aria-label="{{ _('Blow out candle {n}', n=number) }}"><i></i></button>{% endfor %}
+    </div>
+    <button type="button" class="plain" id="breath">{{ _("Blow with my breath") }}</button>
+    {% elif data.look.cover == "hold" %}
+    <p>{{ _("Put your thumb on the heart and hold.") }}</p>
+    <button type="button" id="thumb" aria-label="{{ _('Hold to open') }}" disabled><svg viewBox="0 0 32 32" width="64" height="64" fill="currentColor" aria-hidden="true"><path d="M16 27 5 16a6.6 6.6 0 0 1 11-7 6.6 6.6 0 0 1 11 7z"/></svg></button>
+    {% elif data.look.cover == "question" %}
+    <p class="question">{{ data.look.question }}</p>
+    <div class="answers"><button type="button" class="main big" id="yes" disabled>{{ _("Yes") }}</button><button type="button" class="big" id="no" disabled>{{ _("No") }}</button></div>
+    {% elif data.look.cover == "puzzle" %}
+    <p>{{ _("The picture is mixed up. Tap two pieces to swap them.") }}</p>
+    <button type="button" class="main big" id="open" disabled>{{ _("Start the puzzle") }}</button>
+    {% elif data.look.cover == "scratch" %}
+    <p>{{ _("There is a picture under this card. Scratch to find it.") }}</p>
+    <button type="button" class="main big" id="open" disabled>{{ _("Start scratching") }}</button>
+    {% else %}
+    <button type="button" class="main big" id="open" disabled>{{ _("Open it") }}</button>
+    {% endif %}
+    <p class="hint" id="cover-note" role="status"></p>
+  </div>
+</div>
+<canvas id="scratch" hidden></canvas>
+<div id="puzzle" hidden></div>
+<button type="button" id="skip" hidden>{{ _("Show it now") }}</button>
+{% if data.look.secret %}<p id="tip" role="status" hidden>{{ _("There is a hidden message. Move your finger over the picture to find it.") }}</p>{% endif %}
+<p id="notice" role="status" hidden></p>
+<div id="controls" hidden>
+  {% if data.look.since %}<p id="together" role="timer"></p>{% endif %}
+  <button type="button" id="replay">{{ _("Replay") }}</button>
+  <button type="button" id="open-fun">{{ _("Play") }}</button>
+  <button type="button" id="sound">{{ _("Sound on") }}</button>
+  {% if wishes %}<button type="button" id="open-wishes">{{ _("Wishes ({n})", n=wishes|length) }}</button>{% endif %}
+  {% if data.voice %}<button type="button" id="voice">{{ _("Play voice") }}</button>{% endif %}
+  <button type="button" id="full">{{ _("Full screen") }}</button>
+  {% if mine %}<a class="button" href="{{ url_for('pages.gifts') }}">{{ _("My gifts") }}</a>{% else %}<button type="button" id="open-reply">{{ _("Reply") }}</button><a class="button lead" href="{{ url_for('pages.create', style=gift.slug, back=1) }}">{{ _("Make one back") }}</a>{% endif %}
+</div>
+<dialog id="fun" aria-labelledby="fun-title">
+  <div class="stack">
+    <h2 id="fun-title">{{ _("Play with the portrait") }}</h2>
+    <div class="fun-list">
+      <button type="button" id="blow">{{ art("blow", 76) }}<b>{{ _("Blow") }}</b><span>{{ _("Blow on the screen and it flies away.") }}</span></button>
+      <button type="button" id="drop">{{ art("drop", 76) }}<b>{{ _("Drop") }}</b><span>{{ _("Everything falls down. Shaking the phone does it too.") }}</span></button>
+      <button type="button" id="party">{{ art("party", 76) }}<b id="party-name">{{ _("Party") }}</b><span>{{ _("Rainbow colors, dancing pieces and music.") }}</span></button>
+      <button type="button" id="catch">{{ art("catch", 76) }}<b>{{ _("Catch the hearts") }}</b><span>{% if data.look.prize %}{{ _("Score 15 to open a prize.") }}{% else %}{{ _("How many can you catch in 20 seconds?") }}{% endif %}</span></button>
+    </div>
+    <button type="button" class="plain" data-close>{{ _("Close") }}</button>
+  </div>
+</dialog>
+<div id="game" hidden><canvas></canvas><p id="score" role="status"></p><button type="button" id="quit">{{ _("Stop the game") }}</button></div>
+<dialog id="result" aria-labelledby="result-title">
+  <div class="stack">
+    <h2 id="result-title"></h2>
+    <p id="result-note"></p>
+    <p class="prize" id="result-prize" hidden></p>
+    <div class="row"><button type="button" class="main" id="again">{{ _("Play again") }}</button><button type="button" class="plain" data-close>{{ _("Close") }}</button></div>
+  </div>
+</dialog>
+{% if wishes %}
+<dialog id="wishes" aria-labelledby="wishes-title">
+  <div class="stack">
+    <h2 id="wishes-title">{{ _("Wishes from friends") }}</h2>
+    <ul class="wishes">{% for item in wishes %}<li><p>{{ item.message }}</p><b>{{ item.name }}</b></li>{% endfor %}</ul>
+    <button type="button" class="plain" data-close>{{ _("Close") }}</button>
+  </div>
+</dialog>
+{% endif %}
+{% if not mine %}
+<aside id="after" hidden aria-label="{{ _('What next') }}">
+  <p>{{ _("How did it feel?") }}</p>
+  <div class="feel" role="group" aria-label="{{ _('Send a reaction') }}">{% for kind, emoji in reactions.items() %}<button type="button" data-react="{{ kind }}" aria-label="{{ _('React with {emoji}', emoji=emoji) }}">{{ emoji }}</button>{% endfor %}</div>
+  <p>{{ _("Make one back for {name}", name=gift.sender) if gift.sender else _("Now make one for someone you love") }}</p>
+  <div class="row"><a class="button main" href="{{ url_for('pages.create', style=gift.slug, back=1) }}">{{ _("Use this design") }}</a><button type="button" id="after-fun">{{ _("Play") }}</button><button type="button" id="after-reply">{{ _("Reply") }}</button><button type="button" class="plain" id="after-close">{{ _("Not now") }}</button></div>
+</aside>
+<dialog id="reply" aria-labelledby="reply-title">
+  <form class="stack">
+    <h2 id="reply-title">{{ _("Write a reply") }}</h2>
+  <div class="feel" role="group" aria-label="{{ _('Send a reaction') }}">{% for kind, emoji in reactions.items() %}<button type="button" data-react="{{ kind }}" aria-label="{{ _('React with {emoji}', emoji=emoji) }}">{{ emoji }}</button>{% endfor %}</div>
+    <div class="field"><label for="text">{{ _("Your message") }}</label><textarea id="text" name="text" maxlength="300" required></textarea><span class="hint">{{ _("{name} will see it with their gifts.", name=gift.sender) if gift.sender else _("The person who made this will see it with their gifts.") }}</span></div>
+    <p role="status"></p>
+    <div class="row"><button type="submit" class="main">{{ _("Send reply") }}</button><button type="button" class="plain" data-close>{{ _("Close") }}</button></div>
+  </form>
+</dialog>
+{% endif %}
+<script type="application/json" id="gift-data">{{ data|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dotshow.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/music.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/breath.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/fun.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/gift.js') }}" defer></script>
+{% endblock %}

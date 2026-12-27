@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% macro choice(name, value, text, class="") %}<label><input type="radio" name="{{ name }}" value="{{ value }}" data-choice><span class="{{ class }}">{{ _(text) }}</span></label>{% endmacro %}
+{% macro range(name, text, low, high) %}<div class="range"><label for="{{ name }}">{{ _(text) }}</label><input type="range" id="{{ name }}" name="{{ name }}" min="{{ low }}" max="{{ high }}" data-range><output for="{{ name }}"></output></div>{% endmacro %}
+{% macro switch(name, text) %}<label class="check"><input type="checkbox" name="{{ name }}" data-switch><span>{{ _(text) }}</span></label>{% endmacro %}
+{% block title %}{{ _("Make a portrait") }} | Bindu{% endblock %}
+{% block content %}
+<form id="studio" class="studio" autocomplete="off">
+  <div class="stage-side">
+    <div id="stage"><canvas role="img" aria-label="{{ _('Live preview of your portrait') }}"></canvas></div>
+    <p id="note" role="status" hidden></p>
+    <div class="stage-tools">
+      <button type="button" id="replay">{{ _("Replay") }}</button>
+      <button type="button" id="open-export">{{ _("Download") }}</button>
+      <button type="button" id="save" class="main">{{ _("Save changes") if start.slug else _("Save and share") }}</button>
+    </div>
+  </div>
+  <div>
+    <div class="tabs" role="tablist" aria-label="{{ _('Portrait settings') }}">
+      {% for key, name in [("photo", "Photos"), ("elements", "Elements"), ("ideas", "Ideas"), ("words", "Words"), ("look", "Colors"), ("motion", "Motion"), ("sharing", "Sharing")] %}
+      <button type="button" role="tab" id="tab-{{ key }}" aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ _(name) }}</button>
+      {% endfor %}
+    </div>
+    <div class="panel" role="tabpanel" id="panel-photo" aria-labelledby="tab-photo">
+      <ul id="scenes" class="scenes" hidden></ul>
+      <div class="row" id="scene-tools" hidden>
+        <button type="button" id="move-left">{{ _("Move earlier") }}</button>
+        <button type="button" id="move-right">{{ _("Move later") }}</button>
+        <button type="button" class="plain" id="remove-scene">{{ _("Remove photo") }}</button>
+      </div>
+      <label class="drop" id="drop">
+        <b id="drop-title">{{ _("Choose a photo") }}</b>
+        <span class="hint" id="drop-hint">{{ _("You can also drop or paste one here. JPG, PNG or WebP, up to 15 MB. A bright, close photo of one person works best.") }}</span>
+        <input class="hidden-input" type="file" id="photo" accept="image/*" multiple>
+      </label>
+      <label class="check consent" id="consent-row"><input type="checkbox" id="consent" name="consent"><span>{{ _("I may use these photos. If a child is in them, I am the parent or guardian, or I have their permission.") }}</span></label>
+      {{ switch("cutout", "Remove the background") }}
+      {{ range("brightness", "Brightness", -50, 50) }}
+      {{ range("contrast", "Contrast", -50, 50) }}
+    </div>
+    <div class="panel" role="tabpanel" id="panel-elements" aria-labelledby="tab-elements" hidden>
+      <fieldset><legend>{{ _("Build the portrait from") }}</legend>{% include "_elements.html" %}</fieldset>
+      <div class="field" id="letters-field" hidden><label for="letters">{{ _("Words to build it from") }}</label><input type="text" id="letters" name="letters" maxlength="40" data-text><span class="hint">{{ _("A name works well. Bangla works too.") }}</span></div>
+      <div class="field" id="emoji-field" hidden><label for="emoji">{{ _("Emoji to build it from") }}</label><input type="text" id="emoji" name="emoji" maxlength="40" data-text><span class="hint">{{ _("Add a few. Bright, simple ones are easiest to see.") }}</span></div>
+      {{ range("detail", "How fine", 90, 240) }}
+    </div>
+    <div class="panel" role="tabpanel" id="panel-ideas" aria-labelledby="tab-ideas" hidden>
+      <p class="hint">{{ _("Pick an occasion to set the colors, element, motion and cover together. You can change anything after.") }}</p>
+      <div class="ideas">
+        {% for key, name in ideas.items() %}
+        <button type="button" data-idea="{{ key }}">{{ art(key, 58) }}<span>{{ _(name) }}</span></button>
+        {% endfor %}
+      </div>
+      <button type="button" class="main" id="surprise">{{ _("Surprise me") }}</button>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-words" aria-labelledby="tab-words" hidden>
+      <div class="field"><label for="message" id="message-label">{{ _("Message under the portrait") }}</label><textarea id="message" name="message" maxlength="200" rows="3"></textarea><span class="hint">{{ _("Bangla, English and emoji all work.") }}</span></div>
+      <div class="field"><label for="sender">{{ _("Signed by") }}</label><input type="text" id="sender" name="sender" maxlength="60" placeholder="{{ _('Your name') }}"></div>
+      <div class="field"><label for="recipient">{{ _("Made for") }}</label><input type="text" id="recipient" name="recipient" maxlength="60" placeholder="{{ _('Their name') }}"><span class="hint">{{ _("Shown on the cover before they open it.") }}</span></div>
+      <fieldset><legend>{{ _("Lettering") }}</legend><div class="choices">
+        {{ choice("font", "baloo", "Round আমি", "font-baloo") }}
+        {{ choice("font", "galada", "Script আমি", "font-galada") }}
+        {{ choice("font", "hind", "Simple আমি", "font-hind") }}
+      </div></fieldset>
+      <div class="field"><label for="secret">{{ _("Hidden message") }}</label><input type="text" id="secret" name="secret" maxlength="120" data-text placeholder="{{ _('Only they will find this') }}"><span class="hint">{{ _("It hides under the picture and shows only where they move a finger.") }}</span></div>
+      <div class="field"><span class="label" id="ink-label">{{ _("Handwritten note or signature") }}</span>
+        <canvas id="ink" width="900" height="300" role="img" aria-labelledby="ink-label"></canvas>
+        <div class="row"><button type="button" id="ink-undo">{{ _("Undo") }}</button><button type="button" class="plain" id="ink-clear">{{ _("Clear") }}</button></div>
+        <span class="hint">{{ _("Write with your finger or mouse. It writes itself under the portrait.") }}</span>
+      </div>
+      <div class="field"><label for="since">{{ _("Together since") }}</label><input type="date" id="since" name="since" data-text><span class="hint">{{ _("Shows a live count of your days together. Leave empty to hide it.") }}</span></div>
+      <div class="field"><span class="label">{{ _("Voice message") }}</span>
+        <div class="row"><button type="button" id="record">{{ _("Record") }}</button><button type="button" class="plain" id="voice-remove" hidden>{{ _("Remove recording") }}</button></div>
+        <audio id="voice-player" controls hidden></audio>
+        <span class="hint" id="voice-note" role="status">{{ _("Up to one minute. It plays when the portrait is complete.") }}</span>
+      </div>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-look" aria-labelledby="tab-look" hidden>
+      <fieldset><legend>{{ _("Color sets") }}</legend><div class="themes">
+        {% for name, colors in themes %}
+        <button type="button" data-theme="{{ colors }}" aria-label="{{ _(name) }}" title="{{ _(name) }}"></button>
+        {% endfor %}
+      </div></fieldset>
+      <div class="color-row">
+        <label>{{ _("Background") }}<input type="color" name="bg" data-color></label>
+        <label>{{ _("Dots") }}<input type="color" name="dot" data-color></label>
+        <label>{{ _("Highlight") }}<input type="color" name="accent" data-color></label>
+      </div>
+      <fieldset><legend>{{ _("Element colors come from") }}</legend><div class="choices">
+        {{ choice("colors", "mono", "The color set") }}
+        {{ choice("colors", "photo", "The photo") }}
+      </div></fieldset>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-motion" aria-labelledby="tab-motion" hidden>
+      <fieldset><legend>{{ _("How the portrait appears") }}</legend><div class="choices">
+        {{ choice("reveal", "scan", "Top to bottom") }}
+        {{ choice("reveal", "center", "From the center") }}
+        {{ choice("reveal", "swirl", "Swirl") }}
+        {{ choice("reveal", "rain", "Rain") }}
+        {{ choice("reveal", "random", "Scattered") }}
+        {{ choice("reveal", "write", "Written line by line") }}
+      </div></fieldset>
+      {{ range("seconds", "Seconds to draw", 3, 15) }}
+      <fieldset><legend>{{ _("Floating around it") }}</legend><div class="choices">
+        {{ choice("floaters", "hearts", "Hearts") }}
+        {{ choice("floaters", "stars", "Stars") }}
+        {{ choice("floaters", "petals", "Petals") }}
+        {{ choice("floaters", "snow", "Snow") }}
+        {{ choice("floaters", "none", "Nothing") }}
+      </div></fieldset>
+      {{ switch("depth", "3D depth that follows the phone or mouse") }}
+      {{ switch("shimmer", "Light sweeping across") }}
+      {{ switch("beat", "Heartbeat glow") }}
+      {{ switch("music", "Music box melody") }}
+      <fieldset id="tunes" hidden><legend>{{ _("Melody") }}</legend><div class="choices">
+        {{ choice("tune", "calm", "Calm") }}
+        {{ choice("tune", "bright", "Bright") }}
+        {{ choice("tune", "dreamy", "Dreamy") }}
+      </div></fieldset>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-sharing" aria-labelledby="tab-sharing" hidden>
+      <fieldset><legend>{{ _("How they open it") }}</legend><div class="choices">
+        {{ choice("cover", "tap", "Press a button") }}
+        {{ choice("cover", "scratch", "Scratch card") }}
+        {{ choice("cover", "candles", "Blow out candles") }}
+        {{ choice("cover", "puzzle", "Photo puzzle") }}
+        {{ choice("cover", "question", "Yes or no question") }}
+        {{ choice("cover", "hold", "Thumb on the heart") }}
+      </div></fieldset>
+      <div class="field" id="question-field" hidden><label for="question">{{ _("Your question") }}</label><input type="text" id="question" name="question" maxlength="80" data-text><span class="hint">{{ _("The No button runs away a few times, then stays so they can really say no.") }}</span></div>
+      <div class="field"><label for="prize">{{ _("Game prize") }}</label><input type="text" id="prize" name="prize" maxlength="120" data-text placeholder="{{ _('Dinner is on me') }}"><span class="hint">{{ _("They play Catch the hearts. At 15 points this message opens.") }}</span></div>
+      <div class="field"><label for="passcode">{{ _("Passcode") }}</label><input type="text" id="passcode" name="passcode" maxlength="40" placeholder="{{ _('No passcode') }}"><span class="hint">{{ _("At least 4 characters. Tell it to them yourself, it is not in the link.") }}</span></div>
+      <div class="field"><label for="passcode_hint">{{ _("Passcode hint") }}</label><input type="text" id="passcode_hint" name="passcode_hint" maxlength="120" placeholder="{{ _('Where did we first meet?') }}"><span class="hint">{{ _("Shown above the passcode box. Ask something only they know.") }}</span></div>
+      <label class="check" id="drop-passcode" hidden><input type="checkbox" name="no_passcode"><span>{{ _("Remove the current passcode") }}</span></label>
+      <div class="field"><label for="opens_at">{{ _("Opens on") }}</label><input type="datetime-local" id="opens_at" name="opens_at"><span class="hint">{{ _("Leave empty to let them open it right away.") }}</span></div>
+      <div class="field"><label for="expires">{{ _("Link works") }}</label><select id="expires" name="expires"><option value="">{{ _("Until I delete it") }}</option><option value="1">{{ _("For 1 day") }}</option><option value="7">{{ _("For 7 days") }}</option><option value="30">{{ _("For 30 days") }}</option><option value="365">{{ _("For 1 year") }}</option></select><span class="hint">{{ _("After that, the gift and its photo are erased.") }}</span></div>
+      {% if not user %}<p class="hint">{{ _("You are not logged in, so this gift can only be edited from this browser.") }} <a href="{{ url_for('accounts.register') }}">{{ _("Create an account") }}</a> {{ _("to keep it on every device. Save first, your gift moves with you.") }}</p>{% endif %}
+    </div>
+  </div>
+</form>
+<dialog id="export" aria-labelledby="export-title">
+  <div class="stack">
+    <h2 id="export-title">{{ _("Download") }}</h2>
+    <fieldset><legend>{{ _("Size") }}</legend><div class="choices">
+      <label><input type="radio" name="size" value="1080x1920" checked><span>{{ _("Reels and Stories") }}</span></label>
+      <label><input type="radio" name="size" value="1080x1080"><span>{{ _("Square") }}</span></label>
+      <label><input type="radio" name="size" value="1920x1080"><span>{{ _("Wide") }}</span></label>
+      <label><input type="radio" name="size" value="2400x3600"><span>{{ _("Print poster") }}</span></label>
+    </div></fieldset>
+    <label class="check"><input type="checkbox" id="mark" checked><span>{{ _("Add a small \"Made with Bindu\"") }}</span></label>
+    <div class="row pairs"><button type="button" class="main" data-make id="make-video">{{ _("Save video") }}</button><button type="button" data-make id="make-picture">{{ _("Save picture") }}</button></div>
+    <progress id="progress" max="1" value="0" aria-label="{{ _('Video progress') }}" hidden></progress>
+    <p id="export-note" role="status"></p>
+    <button type="button" class="plain" data-close>{{ _("Close") }}</button>
+  </div>
+</dialog>
+{% include "_share.html" %}
+<script type="application/json" id="start">{{ start|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dotshow.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/music.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/export.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/create.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% block title %}{{ _("Dates") }} | Bindu{% endblock %}
+{% block content %}
+<div class="page dates">
+  <div class="stack">
+    <h1>{{ _("Dates to remember") }}</h1>
+    <ul class="date-list">
+      {% for item in soon %}
+      <li>
+        <div class="day"><b>{{ item.date.day }}</b><span>{{ _(item.date.strftime("%B")) }}</span></div>
+        {{ art(item.idea, 84) }}
+        <div>
+          <h2>{{ item.person ~ ": " if item.person }}{{ _(item.name) }}</h2>
+          <p class="hint">{{ _("Today") if item.days == 0 else _("Tomorrow") if item.days == 1 else _("In {n} days", n=item.days) }}{% if item.moon %}. {{ _("Expected date, depends on the moon.") }}{% endif %}</p>
+          <div class="row">
+            <a class="button" href="{{ url_for('pages.create', idea=item.idea, for=item.person) }}">{{ _("Make a gift") }}</a>
+            {% if item.id %}
+            <a class="button" href="{{ url_for('group.calendar_file', number=item.id) }}">{{ _("Add to my calendar") }}</a>
+            <form method="post" action="{{ url_for('group.remove_date', number=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="plain">{{ _("Remove") }}</button></form>
+            {% endif %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <form class="stack date-form" method="post">
+    <h2>{{ _("Save a date") }}</h2>
+    <p>{{ _("Your phone calendar can remind you every year, two days before.") }}</p>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="person">{{ _("Their name") }}</label><input type="text" id="person" name="person" maxlength="60" required></div>
+    <div class="field"><label for="kind">{{ _("What day is it") }}</label><select id="kind" name="kind">{% for key, name in kinds.items() %}<option value="{{ key }}">{{ _(name) }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="date">{{ _("Date") }}</label><input type="date" id="date" name="date" required><span class="hint">{{ _("Only the day and month are kept.") }}</span></div>
+    {% if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+    <button type="submit" class="main">{{ _("Save date") }}</button>
+  </form>
+</div>
+{% endblock %}

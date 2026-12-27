@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_password.html" import password %}
+{% block title %}{{ _("Log in") }} | Bindu{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-form">
+    <h1>{{ _("Log in") }}</h1>
+    <p>{{ _("See your gifts, replies and profile on any device.") }}</p>
+    <form class="stack" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="email">{{ _("Email") }}</label><input type="email" id="email" name="email" value="{{ email }}" maxlength="254" autocomplete="email" required></div>
+      {{ password("password", "Password", "current-password") }}
+      {% if error %}<p class="error" role="alert">{{ _(error) }}</p>{% endif %}
+      <button type="submit" class="main big">{{ _("Log in") }}</button>
+    </form>
+    <p>{{ _("New here?") }} <a href="{{ url_for('accounts.register', next=request.args.get('next')) }}">{{ _("Create an account") }}</a></p>
+  </div>
+  <div class="auth-art" data-auth><canvas aria-hidden="true"></canvas></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dotshow.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+{% endblock %}

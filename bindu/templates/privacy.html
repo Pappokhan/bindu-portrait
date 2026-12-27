@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _("What happens to my photo") }} | Bindu{% endblock %}
+{% block content %}
+<div class="page text">
+  <h1>{{ _("What happens to my photo") }}</h1>
+  <section><h2>{{ _("When you add it") }}</h2><p>{{ _("Your photo is made smaller and saved on this site's server. The original file is not kept, and location and camera details are removed. The background is removed on the same server, so the photo is not sent to another company.") }}</p></section>
+  <section><h2>{{ _("Who can see it") }}</h2><p>{{ _("Anyone who has the gift link. If you set a passcode or an opening date, the photo stays hidden until then. Gift pages ask search engines not to list them.") }}</p></section>
+  <section><h2>{{ _("When it is erased") }}</h2><p>{{ _("Deleting a gift erases its photos and voice message right away. A gift with an end date stops working on that date, and its photos and voice message are erased in the next cleanup.") }} {{ _("A photo you never saved as a gift is also erased in a cleanup, {n} or more days after you added it.", n=config.UNUSED_PHOTO_DAYS) }}</p></section>
+  <section><h2>{{ _("What else is stored") }}</h2><p>{{ _("Your message, the names you type, your voice message if you record one, replies, reactions, and how many people opened the gift. If you make an account, also your name, email, profile photo, the text about you and a scrambled form of your password. Dates you save are stored too. One cookie remembers who you are and one remembers your language. When someone blows on a portrait, the microphone is used only on their own device. That sound is not saved or sent. The live mirror also draws your camera only on your device, and sends one picture only if you press Use in a gift. There are no ads or trackers.") }}</p></section>
+  <section><h2>{{ _("Use photos you are allowed to share") }}</h2><p>{{ _("Ask the person in the photo before you send it to others. For a photo of a child, ask the parent or guardian.") }}</p></section>
+  <section><h2>{{ _("Photos friends add") }}</h2><p>{{ _("When friends add to a gift, only its maker sees the photo until they approve it. After that, everyone with the gift link can see it.") }}</p></section>
+  <section><h2>{{ _("Erase everything") }}</h2>
+    {% if user %}<p><a href="{{ url_for('accounts.account') }}">{{ _("Delete your account to erase everything in it") }}</a></p>
+    {% else %}<p>{{ _("This erases every gift, photo, voice message, reply and date made in this browser. It cannot be undone.") }}</p>
+    <form method="post" action="{{ url_for('pages.erase') }}" data-confirm="{{ _('Erase everything made in this browser? This cannot be undone.') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ _("Erase everything") }}</button></form>{% endif %}
+  </section>
+</div>
+{% endblock %}

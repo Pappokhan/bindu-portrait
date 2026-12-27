@@ -1,0 +1,65 @@
+{% from "_avatar.html" import avatar with context %}
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Bindu{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#f9e6eb">
+  {% block meta %}<meta name="description" content="{{ _("Turn photos into moving portraits made of hearts, words, beads or emoji, then send them as a link.") }}">{% endblock %}
+  <link rel="icon" href="{{ url_for('static', filename='img/icon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon-512.png') }}">
+  <link rel="manifest" href="{{ url_for('pages.manifest') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body class="{% block body_class %}{{ "studio-page" if request.endpoint == "pages.create" else "has-dock" }}{% endblock %}" data-sample="{{ url_for('static', filename='img/heart.webp') }}">
+  <svg class="defs" width="0" height="0" aria-hidden="true"><defs><pattern id="tint" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.500" cy="3.500" r="2.100" fill="#ff3d6e" opacity=".5"/></pattern></defs></svg>
+  {% block frame %}
+  <header class="top">
+    <a class="brand" href="{{ url_for('pages.home') }}">Bindu</a>
+    {% set other = "en" if language == "bn" else "bn" %}
+    <a class="tongue" lang="{{ other }}" href="{{ url_for('pages.language', code=other, next=request.full_path if request.query_string else request.path) }}">{{ "English" if other == "en" else "বাংলা" }}</a>
+    <nav aria-label="{{ _('Main') }}">
+      <a class="wide-only mirror-link" href="{{ url_for('pages.mirror') }}">{{ _("Live mirror") }}</a>
+      <a class="wide-only" href="{{ url_for('group.dates') }}">{{ _("Dates") }}</a>
+      <a href="{{ url_for('pages.gifts') }}">{{ _("My gifts") }}</a>
+      {% if user %}<a class="me" aria-label="{{ user.display_name }}" href="{{ url_for('accounts.profile') }}">{{ avatar(user) }}<span>{{ user.display_name }}</span></a>{% else %}<a href="{{ url_for('accounts.login') }}">{{ _("Log in") }}</a><a class="join" href="{{ url_for('accounts.register') }}">{{ _("Register") }}</a>{% endif %}
+      {% if request.endpoint != 'pages.create' %}<a class="button" href="{{ url_for('pages.create') }}">{{ _("Make a portrait") }}</a>{% endif %}
+    </nav>
+  </header>
+  {% for message in get_flashed_messages() %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="foot">
+    <div class="foot-about">
+      <a class="brand" href="{{ url_for('pages.home') }}">Bindu</a>
+      <p>{{ _("Bindu means dot in Bangla.") }}</p>
+    </div>
+    <nav aria-label="{{ _('Footer') }}">
+      <a href="{{ url_for('pages.mirror') }}">{{ _("Live mirror") }}</a>
+      <a href="{{ url_for('pages.create') }}">{{ _("Make a portrait") }}</a>
+      <a href="{{ url_for('pages.gifts') }}">{{ _("My gifts") }}</a>
+      <a href="{{ url_for('group.dates') }}">{{ _("Dates") }}</a>
+      <a href="{{ url_for('pages.privacy') }}">{{ _("What happens to my photo") }}</a>
+    </nav>
+    <p class="maker">{{ _("Developed by") }} <b>{% if config.DEVELOPER_URL %}<a href="{{ config.DEVELOPER_URL }}" target="_blank" rel="noopener">{{ config.DEVELOPER_NAME }}</a>{% else %}{{ config.DEVELOPER_NAME }}{% endif %}</b></p>
+  </footer>
+  {% if request.endpoint != 'pages.create' %}
+  <nav class="dock" aria-label="{{ _('Quick menu') }}">
+    {% for endpoint, name, path in [
+      ("pages.home", "Home", "M4 11 12 4l8 7v9h-5.500v-6h-5v6H4z"),
+      ("pages.create", "Make", "M12 5v14M5 12h14"),
+      ("pages.gifts", "My gifts", "M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C7 9 7 4 9.500 4 11.500 4 12 7 12 9c0-2 .500-5 2.500-5C17 4 17 9 12 9"),
+      ("group.dates", "Dates", "M4 6h16v14H4zM4 10.500h16M8 3.500V8M16 3.500V8"),
+      ("accounts.profile" if user else "accounts.login", "Profile" if user else "Log in", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.500-4 3.500-6 7.500-6s7 2 7.500 6"),
+    ] %}
+    <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{{ path }}"/></svg>{{ _(name) }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  {% endblock %}
+  {% if language == "bn" %}<script src="{{ url_for('static', filename='js/bn.js') }}" defer></script>{% endif %}
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

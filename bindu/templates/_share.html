@@ -1,0 +1,24 @@
+<dialog id="share" aria-labelledby="share-title">
+  <div class="stack">
+    <h2 id="share-title">{{ _("Your gift is saved") }}</h2>
+    <div class="link-row">
+      <input type="text" id="share-link" aria-label="{{ _('Gift link') }}" readonly>
+      <button type="button" class="main" id="share-copy">{{ _("Copy link") }}</button>
+    </div>
+    <img id="share-qr" alt="{{ _('QR code for the gift link') }}" width="190" height="190">
+    <div class="row pairs">
+      <a class="button" id="share-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="button" id="share-facebook" target="_blank" rel="noopener">Facebook</a>
+      <a class="button" id="share-qr-file" download="bindu-qr.svg">{{ _("Save QR code") }}</a>
+      <a class="button" id="share-open" target="_blank" rel="noopener">{{ _("Open gift") }}</a>
+    </div>
+    <div class="together">
+      <h3>{{ _("Make it together") }}</h3>
+      <p>{{ _("Invite friends to add their own photo and words. You approve each one before it appears.") }}</p>
+      <div class="row"><button type="button" id="share-group">{{ _("Get the invite link") }}</button><a class="button" id="share-manage" hidden>{{ _("See additions") }}</a></div>
+      <div class="link-row" id="group-row" hidden><input type="text" id="group-link" aria-label="{{ _('Invite link') }}" readonly><button type="button" class="main" id="group-copy">{{ _("Copy link") }}</button></div>
+      <p class="hint" id="group-note" role="status"></p>
+    </div>
+    <button type="button" class="plain" data-close>{{ _("Close") }}</button>
+  </div>
+</dialog>

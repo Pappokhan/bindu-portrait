@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% block title %}{{ _("My profile") }} | Bindu{% endblock %}
+{% block content %}
+<section class="profile-card theme-{{ theme|lower }}">
+  <div class="card-art" id="card" data-shape="{{ shape }}" data-colors="{{ colors }}" data-photo="{{ url_for('accounts.avatar', v=user.avatar[:8]) if user.avatar else url_for('static', filename='img/heart.webp') }}"><canvas role="img" aria-label="{{ _('Your profile portrait') }}"></canvas></div>
+  <div class="card-words">
+    <h1>{{ user.display_name }}</h1>
+    {% if user.bio %}<p class="bio">{{ user.bio }}</p>{% endif %}
+    <p class="card-facts">{{ user.email }}<br>{{ _("Joined") }} <time datetime="{{ user.created_at.isoformat() }}Z">{{ user.created_at.date() }}</time></p>
+    <div class="row">
+      <a class="button solid" href="{{ url_for('accounts.edit_profile') }}">{{ _("Edit profile") }}</a>
+      <a class="button" href="{{ url_for('accounts.account') }}">{{ _("Password and account") }}</a>
+      <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ _("Log out") }}</button></form>
+    </div>
+    {% if not user.avatar %}<p>{{ _("Add your photo and this heart turns into you.") }}</p>{% endif %}
+  </div>
+</section>
+<div class="page wide-page">
+  <dl class="totals">
+    <div><dt>{{ _("Gift made") if totals.gifts == 1 else _("Gifts made") }}</dt><dd>{{ totals.gifts }}</dd></div>
+    <div><dt>{{ _("Person opened them") if totals.views == 1 else _("People opened them") }}</dt><dd>{{ totals.views }}</dd></div>
+    <div><dt>{{ _("Reply received") if totals.replies == 1 else _("Replies received") }}</dt><dd>{{ totals.replies }}</dd></div>
+    <div><dt>{{ _("Reaction received") if totals.reactions == 1 else _("Reactions received") }}</dt><dd>{{ totals.reactions }}</dd></div>
+  </dl>
+  <section class="stack">
+    <h2>{{ _("Badges: {n} of {all}", n=badges|selectattr("earned")|list|length, all=badges|length) }}</h2>
+    <ul class="badges">
+      {% for item in badges %}
+      <li{% if not item.earned %} class="locked"{% endif %}>{{ art(item.art, 84) }}<b>{{ _(item.name) }}</b><span>{{ _("Earned") if item.earned else _(item.how) }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="stack">
+    <h2>{{ _("Latest gifts") }}</h2>
+    {% if recent %}
+    <ul class="recent">
+      {% for gift in recent %}
+      <li><a href="{{ url_for('pages.gift', slug=gift.slug) }}"><img src="{{ url_for('pages.gift_photo', slug=gift.slug, number=0, v=gift.photo_id[:8]) }}" alt="" loading="lazy"><b>{{ _("For {name}", name=gift.recipient) if gift.recipient else (gift.message or _("Untitled gift")) }}</b></a></li>
+      {% endfor %}
+    </ul>
+    <div><a class="button" href="{{ url_for('pages.gifts') }}">{{ _("See all gifts") }}</a></div>
+    {% else %}
+    <p>{{ _("Your gifts show up here after you save one.") }}</p>
+    <div><a class="button main" href="{{ url_for('pages.create') }}">{{ _("Make a portrait") }}</a></div>
+    {% endif %}
+  </section>
+  <div class="columns">
+    <section class="stack">
+      <h2>{{ _("What people said") }}</h2>
+      {% if replies %}
+      <ul class="said">{% for reply, gift in replies %}<li><p>{{ reply.text }}</p><span>{{ gift.recipient or gift.message or _("Untitled gift") }}, <time datetime="{{ reply.created_at.isoformat() }}Z">{{ reply.created_at.date() }}</time></span></li>{% endfor %}</ul>
+      {% else %}<p>{{ _("Replies to your gifts show up here.") }}</p>{% endif %}
+    </section>
+    <section class="stack">
+      <h2>{{ _("Coming up") }}</h2>
+      {% if soon %}
+      <ul class="said">{% for item in soon %}<li><p>{{ item.person }}: {{ _(item.name) }}</p><span>{{ _("Today") if item.days == 0 else _("Tomorrow") if item.days == 1 else _("In {n} days", n=item.days) }}</span></li>{% endfor %}</ul>
+      {% else %}<p>{{ _("Save a birthday and it counts down here.") }}</p>{% endif %}
+      <div><a class="button" href="{{ url_for('group.dates') }}">{{ _("Dates") }}</a></div>
+    </section>
+    {% if totals.favorite %}
+    <section class="stack">
+      <h2>{{ _("Favorite element") }}</h2>
+      <a class="favorite" href="{{ url_for('pages.create', element=totals.favorite) }}"><img src="{{ url_for('static', filename='img/el/' ~ totals.favorite ~ '.webp') }}" alt="" width="120" height="120"><b>{{ _(names[totals.favorite]) }}</b></a>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/elements.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dotshow.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/card.js') }}" defer></script>
+{% endblock %}
