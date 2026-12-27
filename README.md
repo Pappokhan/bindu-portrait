@@ -1,55 +1,66 @@
 # Bindu
 
-Photo theke heart, bead, brick, nijer lekha ba emoji diye banano moving portrait. Link pathale portrait ta tader samne nije nije toiri hoy.
+Bindu turns a photo into a moving portrait built from hearts, beads, bricks, your own words or emoji. Send the link, and the portrait builds itself while they watch.
 
-## Ki ki ache
+## Features
 
-- 32 ta element: 9 ta shape, 9 ta nature (pata, projapoti, tusharkona, chad), 9 ta haater kaj (nokshi kantha, alpona, ul bona, chumki, botam), 5 ta rekha ar shobdo
-- Nijer aanka 14 ta occasion illustration, halftone design
-- 5 ta porjonto photo, ekta theke arekta-te morph hoy
-- 14 ta occasion ready design, ar "Surprise me"
-- Voice message (1 minute), 3 ta melody
-- 6 rokom cover: button, scratch card, candle (phu diyeo nebhe), photo puzzle, yes/no question, heart-e angul rakha
-- 3D portrait: phone kaat korle ba mouse noraile ghore
-- Phu dile portrait ure jay, abar fire ashe
-- Live mirror (`/mirror`): camera chalu korle nijeke heart, puti ba iit diye live dekha jay, oi photo diye gift-o banano jay
-- "Play" button: party mode, drop (phone jhakale-o hoy), blow, ar 20 second-er "Catch the hearts" khela
-- Khelar prize: 15 point pele tomar lekha gopon message khole
-- Reaction: ek tap-e 5 ta emoji, tumi My gifts ar profile-e dekhbe
-- Lukano message, haater lekha ba shoi, ar koto din ekshathe tar live counter
-- Passcode, hint, opening date, expiry, reply, QR code
-- Bondhura mile gift: invite link diye onnora photo ar wish dey, tumi approve koro
-- "Make one back": gift peye ek click-e same design-e nijer gift
-- Pura site Bangla ar English-e
-- Dates: jonmodin save, phone calendar-e bochor bochor reminder
-- Slow phone-e nije nije halka mode, upload-er age photo choto kora
-- Photo byabohar-er onumoti, ar guest-der "Erase everything"
-- Video, picture ar QR shoho print poster
-- Registration, login, profile page, profile edit (photo, naam, bio, email, card-er element ar rong), 9 ta badge, password change, account delete
+**Portraits**
 
-## Purono version theke update
+- 32 elements: 9 shapes, 9 from nature (leaves, butterflies, snowflakes, moons), 9 made by hand (kantha stitch, alpona, knitting, sequins, buttons) and 5 made of lines and words
+- Up to 5 photos, each morphing into the next
+- 3D portraits that turn when you tilt the phone or move the mouse
+- 14 ready-made occasion designs, plus "Surprise me"
+- 14 original occasion illustrations and a halftone design
+- Live mirror (`/mirror`): turn on the camera to see yourself live in hearts, beads or bricks, then use that photo in a gift
 
-Purono folder-er `instance` folder ta notun folder-e copy koro. Database nijei update hobe. Production-e `flask --app wsgi init-db` ekbar chalao (Docker nijei chalay).
+**Gifts**
 
-## Windows-e chalano
+- 6 covers: button, scratch card, candles (you can blow them out), photo puzzle, yes or no question, and press and hold on a heart
+- Voice message (up to 1 minute) and 3 melodies
+- Hidden message, handwriting or signature, and a live "together for" counter
+- Passcode, hint, opening date, expiry date, replies and QR code
+- Group gifts: friends add photos and wishes through an invite link, and you approve each one
+- "Make one back": reuse the design of a gift you received in one click
+- Export as a video, a picture or a print poster with a QR code
 
-Python 3.11 ba tar porer version lagbe.
+**Fun**
 
-**Shohoj upay:** `start.bat` double click koro. Prothombar package install hobe, tarpor browser khulbe.
+- "Play" button: party mode, drop (or shake the phone), blow the portrait away, and "Catch the hearts", a 20-second game
+- Game prize: a secret message that opens at 15 points
+- One-tap reactions with 5 emoji, shown in My gifts and on your profile
+
+**Accounts and the rest**
+
+- Registration, login, password change and account deletion
+- Profile page with 9 badges, and an editable photo, name, bio, email, card element and card colors
+- Dates: save birthdays and get a yearly reminder in your phone calendar
+- The whole site in Bangla and English
+- A lighter mode that turns on by itself on slow phones, and photos made smaller before upload
+- Photo permission check, and "Erase everything" for guests
+
+## Updating from an older version
+
+Copy the `instance` folder from the old folder into the new one. The database updates itself. In production, run `flask --app wsgi init-db` once (Docker does this for you).
+
+## Running on Windows
+
+You need Python 3.11 or later.
+
+**The easy way:** double-click `start.bat`. The first run installs the packages, then the browser opens.
 
 **PyCharm:**
 
-1. Ei folder ta project hishebe kholo.
-2. Terminal-e `pip install -r requirements.txt` chalao.
-3. `run.py` Run koro. Site khulbe http://127.0.0.1:5000 thikanay.
+1. Open this folder as a project.
+2. Run `pip install -r requirements.txt` in the terminal.
+3. Run `run.py`. The site opens at http://127.0.0.1:5000.
 
-Prothom photo-r shomoy background remove-er 168 MB model ekbar download hoy. Age theke namate chaile:
+The first photo triggers a one-time download of the 168 MB background removal model. To download it in advance:
 
 ```
 flask --app wsgi download-model
 ```
 
-## Linux ba Mac
+## Running on Linux or Mac
 
 ```
 python3 -m venv .venv
@@ -57,9 +68,9 @@ python3 -m venv .venv
 .venv/bin/python run.py
 ```
 
-## Online-e deya
+## Putting it online
 
-`127.0.0.1` link sudhu nijer computer-e khole. Onnoke gift pathate hole site ta server-e deploy korte hobe. Docker thaka ekta server (kompokkhe 2 GB RAM) lagbe.
+A `127.0.0.1` link only opens on your own computer. To send gifts to other people, deploy the site to a server. You need one with Docker and at least 2 GB of RAM.
 
 ```
 cp .env.example .env
@@ -67,9 +78,9 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 docker compose up -d --build
 ```
 
-Dui nombor command-er output ta `.env`-er `SECRET_KEY`-te boshao, tarpor tin nombor ta chalao.
+Put the output of the second command in `SECRET_KEY` in `.env`, then run the third command.
 
-App ta `127.0.0.1:8000`-e chole. Samne HTTPS shoho ekta web server lagbe. Caddy use korle `Caddyfile`-e etuku-i jothesto:
+The app runs on `127.0.0.1:8000` and needs a web server with HTTPS in front of it. With Caddy, this is all your `Caddyfile` needs:
 
 ```
 example.com {
@@ -77,24 +88,24 @@ example.com {
 }
 ```
 
-HTTPS chara production mode-e login ba save kaj korbe na, karon cookie sudhu HTTPS-e jay. Voice record, live mirror ar phone jhakano-o HTTPS ba nijer computer-ei kaj kore.
+Without HTTPS, logging in and saving do not work in production mode, because the cookie is only sent over HTTPS. Voice recording, the live mirror and phone shaking also need HTTPS, unless you open the site on your own computer.
 
 ## Settings (.env)
 
-| Naam | Kaj |
+| Name | What it does |
 | --- | --- |
-| `APP_ENV` | `production` dile secure cookie ar `SECRET_KEY` badhyotamulok |
-| `SECRET_KEY` | Lomba random lekha. Kauke dekhabe na |
-| `DATABASE_URL` | Khali rakhle SQLite. PostgreSQL-er jonno `postgresql+psycopg://...`, shathe `pip install "psycopg[binary]"` |
-| `DATA_DIR` | Photo ar database kothay thakbe. Khali rakhle `instance` folder |
-| `TRUST_PROXY` | Caddy ba Nginx-er pichone thakle `1`, na hole `0` |
-| `RATELIMIT_STORAGE_URI` | Ek worker-e `memory://`. Beshi worker hole Redis, shathe `pip install redis` |
-| `GUEST_PHOTO_DAYS` | Save na kora photo koto din por muche jabe |
-| `WEB_WORKERS` | Docker-e worker shongkha, default 1 |
-| `DEVELOPER_NAME`, `DEVELOPER_URL` | Footer-er naam. URL dile naam ta link hobe |
-| `HOST`, `PORT` | `run.py`-er thikana |
+| `APP_ENV` | `production` turns on secure cookies and makes `SECRET_KEY` required |
+| `SECRET_KEY` | A long random value. Never share it |
+| `DATABASE_URL` | Leave empty for SQLite. For PostgreSQL use `postgresql+psycopg://...` and run `pip install "psycopg[binary]"` |
+| `DATA_DIR` | Where photos and the database are kept. Leave empty for the `instance` folder |
+| `TRUST_PROXY` | `1` behind Caddy or Nginx, otherwise `0` |
+| `RATELIMIT_STORAGE_URI` | `memory://` with one worker. With more workers use Redis and run `pip install redis` |
+| `GUEST_PHOTO_DAYS` | How many days until an unsaved photo is deleted |
+| `WEB_WORKERS` | Number of workers in Docker, 1 by default |
+| `DEVELOPER_NAME`, `DEVELOPER_URL` | The name in the footer. With a URL, the name becomes a link |
+| `HOST`, `PORT` | The address `run.py` uses |
 
-## Dorkari command
+## Useful commands
 
 ```
 flask --app wsgi init-db
@@ -105,30 +116,31 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-`stats` dekhay koyta gift khola hoyeche, koyta onno gift dekhe banano hoyeche ar koyjon group-e jog diyeche.
+`stats` shows how many gifts were opened, how many were made from another gift, and how many additions friends made to group gifts.
 
-`cleanup` expired gift ar obyabohrito photo muche dey. Photo upload hole eta nije nijeo chole, tobe roj ekbar cron-e deya bhalo.
+`cleanup` deletes expired gifts and unused photos. It also runs by itself when photos are uploaded, but a daily cron job is a good idea.
 
-**Backup:** `DATA_DIR` folder-er copy rakhlei photo ar SQLite database duitai thake. Voice message ar profile photo-o ekhane thake. Copy korar age app bondho koro.
+**Backup:** copy the `DATA_DIR` folder. It holds the photos, voice messages, profile photos and the SQLite database. Stop the app before you copy it.
 
-## Folder
+## Project structure
 
 ```
 bindu/            Flask app
-  api.py          Upload, save, reply
-  pages.py        Page, gift link, QR
-  group.py        Bondhuder additions, dates, calendar
-  occasions.py    Utshob-er tarikh. Eid-er tarikh 2027-er jonno deya, proti bochor MOON list update koro
-  language.py     Bhasha. Bangla lekha gulo static/js/bn.js-e
+  api.py          Uploads, saving, replies, reactions
+  pages.py        Pages, gift links, QR codes
+  group.py        Friends' additions, dates, calendar
+  occasions.py    Festival dates. Eid dates are set for 2027, so update the MOON list every year
+  language.py     Languages. The Bangla text is in static/js/bn.js
   accounts.py     Registration, login, profile, account
-  photos.py       Photo processing, background remove, cleanup
-  database.py     Table toiri ar purono database update
+  badges.py       Profile badges and totals
+  photos.py       Photo processing, background removal, cleanup
+  database.py     Creates tables and updates older databases
   static/js/dotshow.js   Element animation (WebGL)
-  static/js/elements.js  Notun element gulor drawing
-  templates/_art.html    Shob illustration (SVG)
-tests/            Automated test
-run.py            Nijer computer-e chalanor file
-wsgi.py           Server-er file
+  static/js/elements.js  Drawings for the elements
+  templates/_art.html    All illustrations (SVG)
+tests/            Automated tests
+run.py            Runs the site on your own computer
+wsgi.py           Entry point for a server
 ```
 
-Font: Baloo Da 2, Hind Siliguri, Galada (SIL Open Font License, `bindu/static/fonts`-e license ache).
+Fonts: Baloo Da 2, Hind Siliguri and Galada (SIL Open Font License, with the licenses in `bindu/static/fonts`).
